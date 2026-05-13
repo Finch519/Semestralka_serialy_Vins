@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serialy API · Semestralni prace · Martin Vins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #faf7f2;
+            --bg-card: #ffffff;
+            --ink: #1a1814;
+            --ink-soft: #5a554c;
+            --ink-mute: #908b80;
+            --accent: #c1361f;
+            --accent-soft: #f5e2dd;
+            --line: #e8e3d8;
+            --code-bg: #1a1814;
+            --code-ink: #f5f1e8;
+            --code-accent: #ffb347;
+            --code-string: #a8c97a;
+            --code-key: #7ab5d6;
+            --success: #2d7a4f;
+            --error: #c1361f;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(circle at 20% 10%, rgba(193, 54, 31, 0.04) 0%, transparent 40%),
+                radial-gradient(circle at 80% 60%, rgba(193, 54, 31, 0.03) 0%, transparent 40%);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 60px 32px;
+        }
+
+        /* HERO */
+        .hero {
+            text-align: left;
+            margin-bottom: 80px;
+            position: relative;
+        }
+        .badge {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 6px 12px;
+            border-radius: 100px;
+            margin-bottom: 24px;
+        }
+        h1 {
+            font-family: 'Fraunces', Georgia, serif;
+            font-weight: 300;
+            font-size: clamp(48px, 7vw, 96px);
+            line-height: 1.0;
+            letter-spacing: -0.03em;
+            color: var(--ink);
+            margin-bottom: 24px;
+        }
+        h1 em {
+            font-style: italic;
+            font-weight: 400;
+            color: var(--accent);
+        }
+        .lead {
+            font-family: 'Fraunces', Georgia, serif;
+            font-weight: 300;
+            font-size: clamp(18px, 2vw, 22px);
+            line-height: 1.5;
+            color: var(--ink-soft);
+            max-width: 680px;
+            margin-bottom: 40px;
+        }
+        .meta {
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--ink-mute);
+            padding-top: 24px;
+            border-top: 1px solid var(--line);
+        }
+        .meta strong { color: var(--ink); font-weight: 600; }
+
+        /* SECTIONS */
+        section {
+            margin-bottom: 80px;
+        }
+        h2 {
+            font-family: 'Fraunces', Georgia, serif;
+            font-weight: 400;
+            font-size: 32px;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: baseline;
+            gap: 16px;
+        }
+        h2::before {
+            content: counter(section, decimal-leading-zero);
+            counter-increment: section;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--accent);
+            letter-spacing: 0.05em;
+        }
+        body { counter-reset: section; }
+
+        h3 {
+            font-family: 'Fraunces', Georgia, serif;
+            font-weight: 600;
+            font-size: 18px;
+            color: var(--ink);
+            margin-bottom: 12px;
+        }
+        p { color: var(--ink-soft); margin-bottom: 16px; }
+        p code, li code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+        a:hover { text-decoration-thickness: 2px; }
+
+        /* CARDS */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 24px;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .card:hover { border-color: var(--ink); }
+        .card-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--ink-mute);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 8px;
+        }
+        .card-value {
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        /* ENDPOINT TABLE */
+        .endpoints {
+            background: var(--bg-card);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .endpoint-row {
+            display: grid;
+            grid-template-columns: 80px 1fr auto;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--line);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            transition: background 0.15s;
+        }
+        .endpoint-row:last-child { border-bottom: none; }
+        .endpoint-row:hover { background: var(--bg); }
+        .method {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-align: center;
+            letter-spacing: 0.05em;
+        }
+        .method-get    { background: #e6f4ea; color: #2d7a4f; }
+        .method-post   { background: #fff4d4; color: #8a6d1f; }
+        .method-patch  { background: #ddebf6; color: #2867a0; }
+        .method-put    { background: #ddebf6; color: #2867a0; }
+        .method-delete { background: #fce4e0; color: var(--accent); }
+        .endpoint-path { color: var(--ink); }
+        .endpoint-auth {
+            font-size: 10px;
+            color: var(--ink-mute);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .endpoint-auth.locked { color: var(--accent); }
+
+        /* CODE BLOCK */
+        pre {
+            background: var(--code-bg);
+            color: var(--code-ink);
+            padding: 24px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        pre .key { color: var(--code-key); }
+        pre .str { color: var(--code-string); }
+        pre .com { color: #6b6862; font-style: italic; }
+        pre .acc { color: var(--code-accent); }
+
+        /* TESTER */
+        .tester {
+            background: var(--bg-card);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 32px;
+        }
+        .tester-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .btn {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 10px 16px;
+            border: 1px solid var(--line);
+            background: var(--bg);
+            color: var(--ink);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s;
+            letter-spacing: 0.02em;
+        }
+        .btn:hover {
+            border-color: var(--ink);
+            transform: translateY(-1px);
+        }
+        .btn-primary {
+            background: var(--ink);
+            color: var(--bg);
+            border-color: var(--ink);
+        }
+        .btn-primary:hover { background: var(--accent); border-color: var(--accent); }
+        .btn-warn {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: var(--accent-soft);
+        }
+        .response-box {
+            margin-top: 16px;
+            background: var(--code-bg);
+            color: var(--code-ink);
+            padding: 20px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            min-height: 80px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .response-status {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            letter-spacing: 0.05em;
+        }
+        .status-success { background: #e6f4ea; color: var(--success); }
+        .status-error   { background: #fce4e0; color: var(--error); }
+        .status-loading { background: #fff4d4; color: #8a6d1f; }
+
+        /* FOOTER */
+        footer {
+            margin-top: 120px;
+            padding-top: 32px;
+            border-top: 1px solid var(--line);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--ink-mute);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        footer a { color: var(--ink-mute); }
+
+        /* CATALOG CARDS */
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+        .catalog-card {
+            background: var(--bg-card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+        }
+        .catalog-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--ink);
+            box-shadow: 0 16px 40px -20px rgba(26, 24, 20, 0.25);
+        }
+        .catalog-cover {
+            aspect-ratio: 16 / 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            font-family: 'Fraunces', Georgia, serif;
+            font-weight: 300;
+            font-size: 96px;
+            color: rgba(255, 255, 255, 0.95);
+            letter-spacing: -0.04em;
+            line-height: 1;
+            overflow: hidden;
+        }
+        .catalog-cover::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.15), transparent 60%);
+        }
+        /* Ruzne barvy pro ruzne serialy - cykluje pres modulo */
+        .cover-1 { background: linear-gradient(135deg, #2c3e50 0%, #4a6076 100%); }
+        .cover-2 { background: linear-gradient(135deg, #5d2e2e 0%, #8a4747 100%); }
+        .cover-3 { background: linear-gradient(135deg, #1f4838 0%, #3d6e5a 100%); }
+        .cover-4 { background: linear-gradient(135deg, #5b3a1f 0%, #8c5e36 100%); }
+        .cover-5 { background: linear-gradient(135deg, #3a2e5d 0%, #5e4d8a 100%); }
+        .cover-6 { background: linear-gradient(135deg, #5b1f3f 0%, #8c3865 100%); }
+
+        .catalog-body {
+            padding: 20px 22px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+        .catalog-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--ink-mute);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .catalog-title {
+            font-family: 'Fraunces', Georgia, serif;
+            font-weight: 600;
+            font-size: 22px;
+            line-height: 1.2;
+            color: var(--ink);
+            letter-spacing: -0.01em;
+        }
+        .catalog-desc {
+            font-size: 14px;
+            color: var(--ink-soft);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .catalog-genres {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: auto;
+            padding-top: 12px;
+        }
+        .genre-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: 500;
+            padding: 4px 8px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-radius: 100px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .catalog-loading {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--ink-mute);
+            padding: 40px;
+            text-align: center;
+            border: 1px dashed var(--line);
+            border-radius: 12px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 640px) {
+            .container { padding: 40px 20px; }
+            .endpoint-row { grid-template-columns: 60px 1fr; }
+            .endpoint-auth { grid-column: 2; font-size: 9px; }
+            .meta { flex-direction: column; gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- HERO -->
+        <header class="hero">
+            <div class="badge">REST API · Verze 1.0</div>
+            <h1>Serialy <em>API</em></h1>
+            <p class="lead">
+                Rozhrani pro evidenci serialu, serii, epizod a uzivatelskych zaznamu o tom, co kdo videl.
+                Postaveno v cistem PHP s OOP a vlastnim mini-ORM.
+            </p>
+            <div class="meta">
+                <span><strong>Autor:</strong> Martin Vins</span>
+                <span><strong>Predmety:</strong> APR + DBS + WAP</span>
+                <span><strong>Skola:</strong> VSB-TUO 2025/2026</span>
+            </div>
+        </header>
+
+        <!-- 01 - O PROJEKTU -->
+        <section>
+            <h2>O projektu</h2>
+            <p>
+                Toto API umoznuje spravovat katalog serialu (CRUD nad serialy, seriemi, epizodami),
+                registrovat uzivatele a evidovat zhlednute epizody. Veskera komunikace probiha v JSON formatu.
+                Cteni katalogu je verejne, modifikace dat vyzaduje autentizaci pres API klic v hlavicce <code>X-API-Key</code>.
+            </p>
+
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-label">Tabulky v DB</div>
+                    <div class="card-value">7</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Endpointy</div>
+                    <div class="card-value">25+</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">SQL operace</div>
+                    <div class="card-value">CRUD</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">HTTPS</div>
+                    <div class="card-value">Ano</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 02 - DEMO PRISTUPY -->
+        <section>
+            <h2>Demo pristupy</h2>
+            <p>K otestovani API pouzijte jeden z techto demo uctu:</p>
+
+            <pre><span class="com">// Demo uzivatel</span>
+<span class="key">username:</span> <span class="str">"demo_user"</span>
+<span class="key">heslo:</span>    <span class="str">"demo123"</span>
+<span class="key">API klic:</span> <span class="acc">"demo_api_key_abc123xyz789"</span>
+
+<span class="com">// Admin</span>
+<span class="key">username:</span> <span class="str">"admin"</span>
+<span class="key">heslo:</span>    <span class="str">"demo123"</span>
+<span class="key">API klic:</span> <span class="acc">"admin_api_key_secret999"</span></pre>
+        </section>
+
+        <!-- 03 - PREHLED ENDPOINTU -->
+        <section>
+            <h2>Prehled endpointu</h2>
+            <p>Plna dokumentace s priklady requestu a response je v repozitari v <code>docs/api-documentation.md</code>.</p>
+
+            <h3 style="margin-top: 32px;">Serialy</h3>
+            <div class="endpoints">
+                <div class="endpoint-row">
+                    <span class="method method-get">GET</span>
+                    <span class="endpoint-path">/api/series</span>
+                    <span class="endpoint-auth">Verejne</span>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method method-get">GET</span>
+                    <span class="endpoint-path">/api/series/{id}</span>
+                    <span class="endpoint-auth">Verejne</span>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method method-post">POST</span>
+                    <span class="endpoint-path">/api/series</span>
+                    <span class="endpoint-auth locked">API klic</span>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method method-patch">PATCH</span>
+                    <span class="endpoint-path">/api/series/{id}</span>
+                    <span class="endpoint-auth locked">API klic</span>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method method-delete">DELETE</span>
+                    <span class="endpoint-path">/api/series/{id}</span>
+                    <span class="endpoint-auth locked">API klic</span>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 32px;">Serie a epizody</h3>
+            <div class="endpoints">
+                <div class="endpoint-row">
+                    <span class="method method-get">GET</span>
+                    <span class="endpoint-path">/api/seasons<span style="color: var(--ink-mute);">?series_id=1</span></span>
+                    <span class="endpoint-auth">Verejne</span>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method method-get">GET</span>
+                    <span class="endpoint-path">/api/episodes<span style="color: var(--ink-mute);">?season_id=1</span></span>
+                    <span class="endpoint-auth">Verejne</span>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method method-post">POST</span>
+                    <span class="endpoint-path">/api/seasons, /api/episodes</span>
+                    <span class="endpoint-auth locked">API klic</span>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 32px;">Uzivatele a zhlednute</h3>
+            <div class="endpoints">
+                <div class="endpoint-row">
+                    <span class="method method-post">POST</span>
+                    <span class="endpoint-path">/api/users <span style="color: var(--ink-mute);">(registrace)</span></span>
+                    <span class="endpoint-auth">Verejne</span>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method method-get">GET</span>
+                    <span class="endpoint-path">/api/watched</span>
+                    <span class="endpoint-auth locked">API klic</span>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method method-post">POST</span>
+                    <span class="endpoint-path">/api/watched</span>
+                    <span class="endpoint-auth locked">API klic</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 04 - KATALOG (DEMO DAT Z DB) -->
+        <section>
+            <h2>Katalog seri&aacute;l&uacute; <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-mute); font-weight: 400; letter-spacing: 0.05em; margin-left: 12px;">·  ziva data z API  ·</span></h2>
+            <p>
+                Toto jsou rea&shy;ln&aacute; data z databa&shy;ze, na&shy;cte&shy;na&shy; pre&shy;s
+                <code>GET /api/series?with=genres</code>. Z&aacute;rove&shy;n&shy;
+                slou&shy;zi jako uka&shy;zka, jak frontend kon&shy;zumuje API.
+            </p>
+
+            <div id="catalog" class="catalog-loading">
+                Nacitam seznam serialu z API...
+            </div>
+        </section>
+
+        <!-- 05 - TESTER -->
+        <section>
+            <h2>Vyzkousej API</h2>
+            <p>Klikni na tlacitko nize a uvidi</strong>s zivou odpoved API:</p>
+
+            <div class="tester">
+                <div class="tester-controls">
+                    <button class="btn btn-primary" onclick="testEndpoint('GET', '/api/series', null)">
+                        GET /api/series
+                    </button>
+                    <button class="btn" onclick="testEndpoint('GET', '/api/series/1', null)">
+                        GET /api/series/1
+                    </button>
+                    <button class="btn" onclick="testEndpoint('GET', '/api/seasons?series_id=1', null)">
+                        GET /api/seasons?series_id=1
+                    </button>
+                    <button class="btn btn-warn" onclick="testWithoutKey()">
+                        POST bez klice (selze)
+                    </button>
+                    <button class="btn btn-primary" onclick="testWithKey()">
+                        POST s API klicem (vytvori)
+                    </button>
+                </div>
+                <div id="response-status"></div>
+                <div class="response-box" id="response">
+                    Klikni na tlacitko vyse pro odeslani requestu...
+                </div>
+            </div>
+        </section>
+
+        <!-- 06 - PRIKLAD -->
+        <section>
+            <h2>Priklad pouziti (JavaScript)</h2>
+            <pre><span class="com">// Vytvoreni noveho serialu</span>
+<span class="key">await</span> fetch(<span class="str">'/api/series'</span>, {
+    <span class="key">method</span>: <span class="str">'POST'</span>,
+    <span class="key">headers</span>: {
+        <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span>,
+        <span class="str">'X-API-Key'</span>: <span class="acc">'demo_api_key_abc123xyz789'</span>
+    },
+    <span class="key">body</span>: JSON.stringify({
+        <span class="key">title</span>: <span class="str">'Lost'</span>,
+        <span class="key">year_start</span>: <span class="acc">2004</span>,
+        <span class="key">country</span>: <span class="str">'USA'</span>
+    })
+});</pre>
+        </section>
+
+        <footer>
+            <span>Postaveno v PHP 8 · MySQL · InfinityFree hosting</span>
+            <span>© 2026 Martin Vins · vins1@seznam.cz</span>
+        </footer>
+    </div>
+
+    <script>
+        const BASE = window.location.origin;
+        const responseEl = document.getElementById('response');
+        const statusEl = document.getElementById('response-status');
+
+        function setStatus(label, type) {
+            statusEl.innerHTML = `<span class="response-status status-${type}">${label}</span>`;
+        }
+
+        async function testEndpoint(method, path, body, apiKey = null) {
+            setStatus('NACITAM...', 'loading');
+            responseEl.textContent = '';
+
+            try {
+                const headers = { 'Content-Type': 'application/json' };
+                if (apiKey) headers['X-API-Key'] = apiKey;
+
+                const opts = { method, headers };
+                if (body) opts.body = JSON.stringify(body);
+
+                const response = await fetch(BASE + path, opts);
+                const data = await response.json();
+
+                const statusType = response.ok ? 'success' : 'error';
+                setStatus(`${response.status} ${response.statusText}`, statusType);
+                responseEl.textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                setStatus('CHYBA SITE', 'error');
+                responseEl.textContent = err.message;
+            }
+        }
+
+        function testWithoutKey() {
+            testEndpoint('POST', '/api/series',
+                { title: 'Test bez klice', year_start: 2024 });
+        }
+
+        function testWithKey() {
+            const ts = Date.now();
+            testEndpoint('POST', '/api/series',
+                { title: 'Test serial ' + ts, year_start: 2024 },
+                'demo_api_key_abc123xyz789');
+        }
+
+        // ===== KATALOG SERIALU =====
+        // Nacte serialy pres /api/series?with=genres a vykresli karty.
+        async function loadCatalog() {
+            const container = document.getElementById('catalog');
+            try {
+                const res = await fetch(BASE + '/api/series?with=genres');
+                const json = await res.json();
+                renderCatalog(json.data || [], container);
+            } catch (err) {
+                container.textContent = 'Nepodarilo se nacist katalog: ' + err.message;
+            }
+        }
+
+        function renderCatalog(series, container) {
+            if (!series.length) {
+                container.textContent = 'Zadne serialy v databazi.';
+                return;
+            }
+
+            container.classList.remove('catalog-loading');
+            container.classList.add('catalog-grid');
+            container.innerHTML = '';
+
+            series.forEach((s, idx) => {
+                const initial = s.title.charAt(0).toUpperCase();
+                const coverNum = (idx % 6) + 1;
+                const yearRange = s.year_end
+                    ? `${s.year_start}–${s.year_end}`
+                    : `${s.year_start}–dosud`;
+                const country = s.country || '?';
+                const desc = s.description || '';
+                const genres = s.genres || [];
+
+                const card = document.createElement('article');
+                card.className = 'catalog-card';
+                card.innerHTML = `
+                    <div class="catalog-cover cover-${coverNum}">${escapeHtml(initial)}</div>
+                    <div class="catalog-body">
+                        <div class="catalog-meta">${escapeHtml(yearRange)} · ${escapeHtml(country)}</div>
+                        <div class="catalog-title">${escapeHtml(s.title)}</div>
+                        <div class="catalog-desc">${escapeHtml(desc)}</div>
+                        <div class="catalog-genres">
+                            ${genres.map(g => `<span class="genre-tag">${escapeHtml(g)}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Bezpecny zapis textu do HTML (proti XSS)
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Spust nacteni katalogu pri loadu stranky
+        loadCatalog();
+    </script>
+</body>
+</html>
